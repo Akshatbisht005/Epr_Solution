@@ -28,7 +28,11 @@ const corsOptions = {
     // Allow requests with no origin (e.g. server-to-server, curl) and from the configured frontend URL
     const allowedOrigins = [
       process.env.FRONTEND_URL,
+      'https://eprsolution.netlify.app',
+      'https://eprsolution.in',
+      'https://www.eprsolution.in',
       'http://localhost:3000',
+      'http://localhost:8080',
       'http://127.0.0.1:5500',
       'http://localhost:5500',
     ].filter(Boolean);
