@@ -8,9 +8,8 @@
 
 // ─────────────────────────────────────────────
 // API CONFIGURATION
-// REPLACE: Change this to your deployed backend URL after deploying to Render.com
 // ─────────────────────────────────────────────
-const API_URL = 'http://localhost:5000';
+const API_URL = 'https://epr-solution-api.onrender.com';
 
 // ═══════════════════════════════════════════════════════════
 // 1. ANNOUNCEMENT BAR DISMISS
