@@ -188,21 +188,24 @@ exports.handler = async (event) => {
     const gmailUser  = process.env.GMAIL_USER;
     const gmailPass  = process.env.GMAIL_APP_PASSWORD;
 
-    if (adminEmail && gmailUser && gmailPass) {
+    if (!adminEmail || !gmailUser || !gmailPass) {
+      console.error('⚠️ Email notification skipped: Missing one or more environment variables (ADMIN_EMAIL, GMAIL_USER, GMAIL_APP_PASSWORD).');
+    } else {
+      console.log(`Attempting to send email to ${adminEmail} using Gmail account ${gmailUser}...`);
       try {
         const transporter = nodemailer.createTransport({
           service: 'gmail',
           auth: { user: gmailUser, pass: gmailPass },
         });
-        await transporter.sendMail({
+        const info = await transporter.sendMail({
           from:    `"EPR Solution Alert" <${gmailUser}>`,
           to:      adminEmail,
           subject: `🔔 New EPR Inquiry from ${String(name).trim()} [${epr_category || 'General'}]`,
           html:    buildEmailHTML({ name, company, phone, email, city, epr_category, message }),
         });
-        console.log(`📧 Email sent to: ${adminEmail}`);
+        console.log(`✅ Email successfully sent to: ${adminEmail}. Message ID: ${info.messageId}`);
       } catch (mailErr) {
-        console.error('⚠️ Email failed:', mailErr.message);
+        console.error('❌ Email sending FAILED. Error details:', mailErr);
         // Email failure does NOT fail the request
       }
     }
