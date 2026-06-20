@@ -1,0 +1,19 @@
+# ─────────────────────────────────────────────
+# EPR Solution — netlify.toml
+# ─────────────────────────────────────────────
+
+[build]
+  # Tell Netlify where to find the serverless functions
+  functions = "netlify/functions"
+
+# Route /api/contact → Netlify Function
+[[redirects]]
+  from   = "/api/contact"
+  to     = "/.netlify/functions/contact"
+  status = 200
+
+# Route /api/health → Netlify Function
+[[redirects]]
+  from   = "/api/health"
+  to     = "/.netlify/functions/health"
+  status = 200
