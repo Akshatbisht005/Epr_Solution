@@ -1,0 +1,3 @@
+# Netlify Proxy — forwards /api/* requests to Render backend server-side.
+# This completely eliminates CORS issues since the browser only talks to Netlify.
+/api/*  https://epr-solution-api.onrender.com/api/:splat  200

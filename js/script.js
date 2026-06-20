@@ -8,17 +8,19 @@
 
 // ─────────────────────────────────────────────
 // API CONFIGURATION
+// Requests go to /api/* which Netlify proxies to Render
+// via _redirects — no CORS issues.
 // ─────────────────────────────────────────────
-const API_URL = 'https://epr-solution-api.onrender.com';
+const API_URL = '';
 
 // ─────────────────────────────────────────────
 // SERVER WAKE-UP PING
 // Render.com free tier spins down after inactivity.
-// We ping the health endpoint on page load so the server
+// Ping via Netlify proxy on page load so the server
 // is warm by the time the user submits the form.
 // ─────────────────────────────────────────────
 (function wakeUpServer() {
-  fetch(`${API_URL}/api/health`, { method: 'GET', cache: 'no-store' })
+  fetch('/api/health', { method: 'GET', cache: 'no-store' })
     .then(() => console.log('[EPR] Backend server is warm and ready.'))
     .catch(() => console.warn('[EPR] Backend wake-up ping failed — server may be cold starting.'));
 })();
