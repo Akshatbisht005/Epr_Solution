@@ -794,6 +794,13 @@ img {
   border: 1px solid rgba(220, 38, 38, .25);
 }
 
+.form-message.info {
+  display: block;
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid rgba(217, 119, 6, .30);
+}
+
 /* ─────────────────────────────────────────────
    WHY CHOOSE US
 ───────────────────────────────────────────── */

@@ -11,6 +11,18 @@
 // ─────────────────────────────────────────────
 const API_URL = 'https://epr-solution-api.onrender.com';
 
+// ─────────────────────────────────────────────
+// SERVER WAKE-UP PING
+// Render.com free tier spins down after inactivity.
+// We ping the health endpoint on page load so the server
+// is warm by the time the user submits the form.
+// ─────────────────────────────────────────────
+(function wakeUpServer() {
+  fetch(`${API_URL}/api/health`, { method: 'GET', cache: 'no-store' })
+    .then(() => console.log('[EPR] Backend server is warm and ready.'))
+    .catch(() => console.warn('[EPR] Backend wake-up ping failed — server may be cold starting.'));
+})();
+
 // ═══════════════════════════════════════════════════════════
 // 1. ANNOUNCEMENT BAR DISMISS
 // ═══════════════════════════════════════════════════════════
@@ -241,12 +253,30 @@ async function submitContactForm(formData, submitBtn, msgElId, form) {
   setButtonLoading(submitBtn, true);
   hideFormMessage(msgElId);
 
+  // Show a 'warming up' message if the server takes more than 5 seconds
+  // (Render.com free tier cold starts can take 30-60s)
+  const slowTimer = setTimeout(() => {
+    showFormMessage(
+      msgElId,
+      'info',
+      '⏳ Our server is warming up, please wait a moment... (this can take up to 30 seconds on first use)'
+    );
+  }, 5000);
+
+  // 35-second timeout so the UI doesn't hang indefinitely
+  const controller = new AbortController();
+  const timeoutId  = setTimeout(() => controller.abort(), 35000);
+
   try {
     const res = await fetch(`${API_URL}/api/contact`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(formData)
+      body: JSON.stringify(formData),
+      signal: controller.signal
     });
+
+    clearTimeout(slowTimer);
+    clearTimeout(timeoutId);
 
     const data = await res.json().catch(() => ({}));
 
@@ -258,8 +288,20 @@ async function submitContactForm(formData, submitBtn, msgElId, form) {
       showFormMessage(msgElId, 'error', data.message || '❌ Something went wrong. Please try again or call us directly.');
     }
   } catch (err) {
-    // Network / server down
-    showFormMessage(msgElId, 'error', '❌ Could not reach our server. Please call us directly or try again later.');
+    clearTimeout(slowTimer);
+    clearTimeout(timeoutId);
+
+    if (err.name === 'AbortError') {
+      // Request timed out — server is likely still cold starting
+      showFormMessage(
+        msgElId,
+        'error',
+        '❌ Server is taking too long to respond. Please try again in 30 seconds, or call/WhatsApp us directly.'
+      );
+    } else {
+      // Network / server down
+      showFormMessage(msgElId, 'error', '❌ Could not reach our server. Please call us directly or try again later.');
+    }
     console.error('[EPR Contact Form] Error:', err);
   } finally {
     setButtonLoading(submitBtn, false);
