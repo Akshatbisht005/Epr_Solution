@@ -5,6 +5,7 @@
 [build]
   # Tell Netlify where to find the serverless functions
   functions = "netlify/functions"
+  publish = "."
 
 # Route /api/contact → Netlify Function
 [[redirects]]
